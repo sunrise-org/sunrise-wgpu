@@ -2,18 +2,18 @@ use alloc::{format, string::String, vec::Vec};
 use core::ops::Index;
 
 use super::{
+    Frontend, Result,
     ast::{
         GlobalLookup, GlobalLookupKind, HirExpr, HirExprKind, ParameterInfo, ParameterQualifier,
         VariableReference,
     },
     error::{Error, ErrorKind},
     types::{scalar_components, type_power},
-    Frontend, Result,
 };
 use crate::{
-    front::Typifier, proc::Emitter, proc::Layouter, AddressSpace, Arena, BinaryOperator, Block,
-    Expression, FastHashMap, FunctionArgument, Handle, Literal, LocalVariable, RelationalFunction,
-    Scalar, Span, Statement, Type, TypeInner, VectorSize,
+    AddressSpace, Arena, BinaryOperator, Block, Expression, FastHashMap, FunctionArgument, Handle,
+    Literal, LocalVariable, RelationalFunction, Scalar, Span, Statement, Type, TypeInner,
+    VectorSize, front::Typifier, proc::Emitter, proc::Layouter,
 };
 
 /// The position at which an expression is, used while lowering
@@ -472,7 +472,7 @@ impl<'a> Context<'a> {
                 return Err(Error {
                     kind: ErrorKind::SemanticError("Expression returns void".into()),
                     meta,
-                })
+                });
             }
         };
 
@@ -566,10 +566,7 @@ impl<'a> Context<'a> {
                         } else {
                             &self.expressions
                         };
-                        self.module
-                            .to_ctx()
-                            .get_const_val_from(index, arena)
-                            .ok()
+                        self.module.to_ctx().get_const_val_from(index, arena).ok()
                     }
                 };
 
@@ -1330,11 +1327,7 @@ impl<'a> Context<'a> {
 
                 self.lower_store(pointer, value, meta)?;
 
-                if postfix {
-                    left
-                } else {
-                    value
-                }
+                if postfix { left } else { value }
             }
             HirExprKind::Method {
                 expr: object,
@@ -1426,7 +1419,7 @@ impl<'a> Context<'a> {
                             .into(),
                     ),
                     meta,
-                })
+                });
             }
         };
 
